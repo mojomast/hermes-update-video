@@ -1,0 +1,22 @@
+# Native Hermes plugin manifest. Quote version. Keep provides_* identical to what register() does.
+manifest_version: 2
+api_version: 1
+name: update-video
+version: "0.1.0"
+description: >-
+  Plays a short silent looping clip in the Hermes desktop "Updating Hermes"
+  window while an update runs. It ships only media files under
+  updater-video/, which the desktop update hand-off picks up by path, and
+  registers no tools, hooks or skills. Needs a Hermes core with updater-video
+  support (NousResearch/hermes-agent#165662). Disclosure: no network, no
+  subprocesses, no background threads, no credentials.
+author: mojomast
+license: MIT
+homepage: https://github.com/mojomast/hermes-update-video
+tags:
+  - desktop
+  - updater
+  - media
+provides_tools: []
+provides_hooks: []
+requires_env: []
