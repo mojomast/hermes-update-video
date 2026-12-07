@@ -1,0 +1,11 @@
+{
+  "name": "update-video",
+  "label": "Update Video",
+  "description": "Plays a silent looping clip in a corner of the web dashboard while a Hermes update runs.",
+  "icon": "Sparkles",
+  "version": "0.2.0",
+  "tab": { "path": "/update-video", "hidden": true },
+  "slots": ["overlay"],
+  "entry": "dist/index.js",
+  "api": "plugin_api.py"
+}

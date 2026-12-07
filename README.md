@@ -1,23 +1,31 @@
 # hermes-update-video
 
-A media-only [Hermes Agent](https://github.com/NousResearch/hermes-agent) plugin. It plays a short, silent, looping clip in the Hermes desktop **"Updating Hermes"** window while an update runs.
+A [Hermes Agent](https://github.com/NousResearch/hermes-agent) plugin that plays a short, silent, looping clip while Hermes updates. **It works on released Hermes (v0.23.6 and later) with no core changes.**
 
-![The Updating Hermes window with the clip, dark mode](docs/screenshots/updater-window-dark.png)
+![The clip in the Updating Hermes window, dark mode](docs/screenshots/updater-window-dark.png)
 
-> **Needs core support that hasn't merged yet:** [NousResearch/hermes-agent#165662](https://github.com/NousResearch/hermes-agent/pull/165662). Without it, Hermes ignores this plugin and nothing changes.
+## Where the clip shows up
+
+| Where | Shows the clip? |
+|---|---|
+| **Web dashboard** (`hermes dashboard`), while its **Update Hermes** action runs | **Yes**, in a small card in the bottom-right corner |
+| Desktop app's in-app update dialog | No. Plugins have no slot or update state there |
+| The standalone "Updating Hermes" window the desktop app opens after it quits (including "Packaging the desktop app") | No. Hermes and every plugin are stopped by then, and no plugin code runs in that window |
+| `hermes update` in a terminal | No |
+
+The screenshot above is a mock-up of the standalone window from the optional core support in [NousResearch/hermes-agent#165662](https://github.com/NousResearch/hermes-agent/pull/165662). That support is not required and not merged; it is the only way to reach that window.
 
 ## How it works
 
-The desktop update hand-off runs outside Hermes, with no plugin loader and no config. So instead of a hook, the core change looks for a clip at a fixed path inside each installed plugin:
+`dashboard/dist/index.js` registers one component in the dashboard's `overlay` slot. Every few seconds (every 2 s while updating, every 5 s otherwise, paused in a hidden tab) it asks this dashboard's own `/api/actions/hermes-update/status` whether the update action is running, through the dashboard's SDK client. While it is, the card plays the clip muted and looping, with no controls and no sound, and a close button for that update. The clip is fetched only once an update starts, through the plugin's own route `/api/plugins/update-video/media/<file>`, and played from a Blob URL (the dashboard's static file route doesn't serve video, and a `<video>` tag can't send the session header).
 
-```text
-$HERMES_HOME/plugins/<this plugin>/updater-video/
-├── loop.webm    # browser window (Windows / Linux / macOS with a Chromium default browser)
-├── loop.mp4     # Windows fallback card and macOS native panel (H.264)
-└── poster.jpg   # still frame used under reduced motion
-```
+- **Reduced motion:** the still poster shows instead of the video, and the video is never fetched.
+- **Failure is silent:** a status error, a missing clip, or a video that can't play shows nothing. If the dashboard restarts itself mid-update, the card stays up through the gap (up to 10 minutes).
+- It only sees updates started from the dashboard it is loaded in.
 
-The clip plays muted and loops, with no controls. If reduced motion is on, the window shows the poster instead; in the browser window a click plays it. If the clip can't play, the window falls back to the normal card. `register(ctx)` registers nothing, so the plugin adds no tools, hooks or skills, and nothing is sent to the model.
+`register(ctx)` registers nothing, so the plugin adds no tools, hooks or skills, and nothing is sent to the model.
+
+The same clip files sit under `updater-video/` (`loop.webm`, `loop.mp4`, `poster.jpg`); that is also the fixed path the optional core support looks for.
 
 ## Install
 
@@ -25,7 +33,7 @@ The clip plays muted and loops, with no controls. If reduced motion is on, the w
 hermes plugins install mojomast/hermes-update-video
 ```
 
-To turn it off, remove the plugin. The updater can't read `config.yaml`, so being installed is what turns the clip on.
+Enable it with `hermes plugins enable update-video`, then restart `hermes dashboard`. Disable or remove the plugin to turn the clip off.
 
 ## Files
 
@@ -51,14 +59,18 @@ Those tools are named as credit only. Their own terms are set by their providers
 ## Tests
 
 ```bash
-python -m pytest tests
+python -m pytest tests        # also runs the node tests when node is installed
+node --test tests/dashboard.test.mjs
 ```
+
+The media-route tests need `fastapi` and `httpx`; they skip without them.
 
 ## Disclosure
 
 - It registers **no tools, hooks, middleware, skills or settings**, and sends nothing to the model.
-- It has **no code that runs at update time.** It ships three media files that the Hermes core desktop updater reads from disk.
-- No network, no subprocesses, no background threads, no credentials, no telemetry, no self-update.
-- **Needs [NousResearch/hermes-agent#165662](https://github.com/NousResearch/hermes-agent/pull/165662).** Until that core change is merged and released, installing this plugin has no effect.
+- Dashboard code runs in the browser only while the dashboard is open. It makes same-origin requests only: the update-status poll and its own three clip files. No absolute URLs, no cookies or storage, no token handling of its own (the SDK client authenticates).
+- The backend route serves exactly three fixed file names from the plugin folder, read-only, and refuses symlinks and oversized files.
+- No outbound network, no subprocesses, no background threads, no credentials, no telemetry, no self-update, no files written, no core files modified.
+- Requires Hermes `>=0.23.0`. The code was checked against the v0.23.6 source and not yet run against a live dashboard.
 
 License: MIT (see `LICENSE`).

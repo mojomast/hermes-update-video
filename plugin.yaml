@@ -2,21 +2,27 @@
 manifest_version: 2
 api_version: 1
 name: update-video
-version: "0.1.0"
+version: "0.2.0"
 description: >-
-  Plays a short silent looping clip in the Hermes desktop "Updating Hermes"
-  window while an update runs. It ships only media files under
-  updater-video/, which the desktop update hand-off picks up by path, and
-  registers no tools, hooks or skills. Needs a Hermes core with updater-video
-  support (NousResearch/hermes-agent#165662). Disclosure: no network, no
-  subprocesses, no background threads, no credentials.
+  Plays a short silent, muted looping clip in a corner of the Hermes web
+  dashboard while the dashboard's own "Update Hermes" action is running.
+  Standalone: it needs no core changes. It adds one dashboard overlay slot
+  (the bundle polls this dashboard's update-action status with the dashboard's
+  own SDK client) and one backend route that serves only its three bundled
+  clip files. It does not appear in the desktop app's update dialog or in the
+  standalone updater window, which no plugin code can reach. The clip also
+  sits under updater-video/ for the optional core support in
+  NousResearch/hermes-agent#165662. Disclosure: no outbound network, no
+  subprocesses, no background threads, no credentials, no files written; it
+  polls only this dashboard's own origin.
 author: mojomast
 license: MIT
 homepage: https://github.com/mojomast/hermes-update-video
 tags:
-  - desktop
+  - dashboard
   - updater
   - media
 provides_tools: []
 provides_hooks: []
 requires_env: []
+requires_hermes: ">=0.23.0"
