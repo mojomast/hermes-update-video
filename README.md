@@ -2,6 +2,8 @@
 
 A media-only [Hermes Agent](https://github.com/NousResearch/hermes-agent) plugin. It plays a short, silent, looping clip in the Hermes desktop **"Updating Hermes"** window while an update runs.
 
+![The Updating Hermes window with the clip, dark mode](docs/screenshots/updater-window-dark.png)
+
 > **Needs core support that hasn't merged yet:** [NousResearch/hermes-agent#165662](https://github.com/NousResearch/hermes-agent/pull/165662). Without it, Hermes ignores this plugin and nothing changes.
 
 ## How it works
@@ -35,9 +37,16 @@ To turn it off, remove the plugin. The updater can't read `config.yaml`, so bein
 
 The clip fades in from black and out to black, so the loop seam is clean.
 
-## Credits
+## License and credits
 
-Animation: motion transfer with Wan2.2-Animate-14B (Apache-2.0); camera shots made with MiniMax H3.
+The MIT License in [`LICENSE`](LICENSE) covers this repository, including the clip files in `updater-video/` and the images in `docs/`.
+
+The clip is an AI-generated animation made by the author with:
+
+- motion transfer: Wan2.2-Animate-14B (Apache-2.0)
+- camera shots: MiniMax H3
+
+Those tools are named as credit only. Their own terms are set by their providers and are not restated here. The on-screen credit caption from the original render was cropped out of the shipped clip and moved here.
 
 ## Tests
 
@@ -45,6 +54,11 @@ Animation: motion transfer with Wan2.2-Animate-14B (Apache-2.0); camera shots ma
 python -m pytest tests
 ```
 
-Disclosure: no network, no subprocesses, no background threads, no credentials.
+## Disclosure
+
+- It registers **no tools, hooks, middleware, skills or settings**, and sends nothing to the model.
+- It has **no code that runs at update time.** It ships three media files that the Hermes core desktop updater reads from disk.
+- No network, no subprocesses, no background threads, no credentials, no telemetry, no self-update.
+- **Needs [NousResearch/hermes-agent#165662](https://github.com/NousResearch/hermes-agent/pull/165662).** Until that core change is merged and released, installing this plugin has no effect.
 
 License: MIT (see `LICENSE`).
