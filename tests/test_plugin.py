@@ -7,33 +7,28 @@ import stat
 from pathlib import Path
 
 import pytest
+from hermes_sdk.testing import FakeServices, TestHost
 
 ROOT = Path(__file__).resolve().parents[1]
 CLIP = ROOT / "updater-video"
 MAX_BYTES = 4 * 1024 * 1024  # the hand-off's per-file cap
 
 
-class FakeCtx:
-    def __init__(self):
-        self.calls = []
-
-    def __getattr__(self, name):
-        def record(*args, **kwargs):
-            self.calls.append(name)
-        return record
-
-
 def _load():
-    spec = importlib.util.spec_from_file_location("update_video_plugin", ROOT / "__init__.py")
+    spec = importlib.util.spec_from_file_location(
+        "update_video_plugin", ROOT / "__init__.py",
+        submodule_search_locations=[str(ROOT)],
+    )
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
     return mod
 
 
 def test_register_touches_no_host_api():
-    ctx = FakeCtx()
-    _load().register(ctx)
-    assert ctx.calls == []
+    mod = _load()
+    with TestHost(mod.plugin, services=FakeServices()):
+        declared = mod.plugin.declarations()
+    assert all(not value for value in declared.values())
 
 
 @pytest.mark.parametrize("name, magic", [

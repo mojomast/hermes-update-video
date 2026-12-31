@@ -2,7 +2,8 @@
 manifest_version: 2
 api_version: 1
 name: update-video
-version: "0.1.0"
+version: "0.2.0"
+requires_hermes: ">=1.1.0"
 description: >-
   Plays a short silent looping clip in the Hermes desktop "Updating Hermes"
   window while an update runs. It ships only media files under

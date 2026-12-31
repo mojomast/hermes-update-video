@@ -7,6 +7,6 @@ is nothing to register at load time.
 from __future__ import annotations
 
 
-def register(ctx) -> None:  # noqa: ARG001 - Hermes calls this; the clip needs no host API
-    """Register nothing: the clip is read from disk by the updater, not by Hermes."""
-    return None
+from hermes_sdk import Plugin
+
+plugin = Plugin()
